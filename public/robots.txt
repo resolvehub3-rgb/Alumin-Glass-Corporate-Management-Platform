@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /services
+Allow: /projects
+Allow: /contact
+Allow: /enquiry
+Allow: /request-site-visit
+
+Disallow: /admin/
+Disallow: /customer/

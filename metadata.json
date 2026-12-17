@@ -1,0 +1,6 @@
+{
+  "name": "Aluminium & Glass Corporate & Management Platform",
+  "description": "Single-company corporate website, CRM, site inspection, estimation, quotation, payment, project management, and SasuSync SMS workforce assignment platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
