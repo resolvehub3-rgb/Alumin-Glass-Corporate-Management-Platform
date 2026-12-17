@@ -1,0 +1,11 @@
+.aistudio/
+.playwright-cli/
+supabase/
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
