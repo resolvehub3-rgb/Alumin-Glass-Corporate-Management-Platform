@@ -84,6 +84,11 @@
   animation: lineExtend 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.animate-showcase-progress {
+  transform-origin: left center;
+  animation: lineExtend 4.2s linear both;
+}
+
 .architectural-grid-bg {
   background-image:
     linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),

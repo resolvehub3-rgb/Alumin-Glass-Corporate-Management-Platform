@@ -13,6 +13,25 @@ const MOBILE_NAV_ITEMS = [
   { to: '/request-site-visit', label: 'Request a Site Visit', end: false, primary: true },
 ] as const;
 
+function BrandLogoMark({ className = 'w-8 h-8 sm:w-9 sm:h-9 shrink-0' }: { className?: string }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 64 64"
+      fill="none"
+      aria-hidden="true"
+      className={`${className} rounded-lg shadow-xs`}
+    >
+      <rect width="64" height="64" rx="14" fill="#1E293B" />
+      <rect x="12" y="12" width="40" height="40" rx="6" stroke="#38BDF8" strokeWidth="3.2" />
+      <line x1="32" y1="12" x2="32" y2="52" stroke="#94A3B8" strokeWidth="2.5" />
+      <line x1="12" y1="32" x2="52" y2="32" stroke="#94A3B8" strokeWidth="2.5" />
+      <rect x="17" y="17" width="10" height="10" rx="1.5" fill="#315B7D" />
+      <rect x="37" y="37" width="10" height="10" rx="1.5" fill="#38BDF8" fillOpacity="0.88" />
+    </svg>
+  );
+}
+
 export function PublicLayout({ children }: { children: ReactNode }) {
   const { settings } = useBusiness();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -43,20 +62,22 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#1E293B] overflow-x-clip">
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-8">
           <Link
             to="/"
-            className="text-base sm:text-lg font-bold tracking-tight text-[#315B7D] whitespace-nowrap shrink-0 flex items-center gap-2.5"
+            className="min-w-0 inline-flex items-center gap-2.5 text-[15px] sm:text-lg font-extrabold tracking-tight text-[#315B7D] whitespace-nowrap"
           >
-            {settings?.logo_url && (
+            {settings?.logo_url ? (
               <img
                 src={settings.logo_url}
                 alt={companyName}
                 referrerPolicy="no-referrer"
-                className="h-7 w-auto object-contain"
+                className="h-8 w-8 sm:h-9 sm:w-9 rounded-lg object-contain shrink-0"
               />
+            ) : (
+              <BrandLogoMark />
             )}
-            <span>{companyName}</span>
+            <span className="truncate">{companyName}</span>
           </Link>
 
           <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7">

@@ -47,6 +47,8 @@ const HERO_SHOWCASE = [
   },
 ] as const;
 
+const SHOWCASE_INTERVAL_MS = 4200;
+
 const WORKSHOP_IMG = '/src/assets/images/about_fabrication_workshop_1797388288040.jpg';
 
 const FALLBACK_SERVICE_IMGS = [
@@ -103,6 +105,7 @@ export function HomePage() {
   const [openFaqId, setOpenFaqId] = useState<string | null>(null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [activeShowcaseIdx, setActiveShowcaseIdx] = useState(0);
+  const [isShowcasePaused, setIsShowcasePaused] = useState(false);
   const [activeStepIdx, setActiveStepIdx] = useState(0);
   const [loading, setLoading] = useState(Boolean(supabase));
 
@@ -169,6 +172,17 @@ export function HomePage() {
       mounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (isShowcasePaused) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setActiveShowcaseIdx((prev) => (prev + 1) % HERO_SHOWCASE.length);
+    }, SHOWCASE_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [activeShowcaseIdx, isShowcasePaused]);
 
   const lightboxImages: LightboxImage[] = projects
     .filter((p) => p.main_image_url)
@@ -265,6 +279,8 @@ export function HomePage() {
             <div
               style={{ animationDelay: '160ms' }}
               className="lg:col-span-6 animate-hero-up space-y-3"
+              onMouseEnter={() => setIsShowcasePaused(true)}
+              onMouseLeave={() => setIsShowcasePaused(false)}
             >
               <div className="relative rounded-xl overflow-hidden border border-slate-700/80 bg-slate-900 shadow-[0_28px_60px_-24px_rgba(0,0,0,0.65)]">
                 <div className="relative aspect-[4/3] sm:aspect-[16/11] overflow-hidden">
@@ -282,9 +298,12 @@ export function HomePage() {
                     />
                   ))}
                   <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-slate-950/95 via-slate-950/70 to-transparent pointer-events-none" />
-                  <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 flex items-end justify-between gap-4">
+                  <div
+                    key={currentShowcase.id}
+                    className="absolute inset-x-0 bottom-0 p-5 sm:p-6 flex items-end justify-between gap-4 animate-hero-up"
+                  >
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-300">
                         Architectural System Preview
                       </p>
                       <p className="text-base sm:text-lg font-bold text-white mt-0.5">
@@ -313,11 +332,16 @@ export function HomePage() {
                             : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-200'
                         }`}
                       >
-                        <span
-                          className={`block h-0.5 w-full mb-2 transition-colors ${
-                            active ? 'bg-[#315B7D]' : 'bg-transparent'
-                          }`}
-                        />
+                        <span className="relative block h-0.5 w-full mb-2 bg-slate-800 overflow-hidden rounded-full">
+                          {active && (
+                            <span
+                              key={`${item.id}-${isShowcasePaused ? 'paused' : 'run'}`}
+                              className={`block h-full w-full bg-gradient-to-r from-[#315B7D] to-sky-400 ${
+                                isShowcasePaused ? '' : 'animate-showcase-progress'
+                              }`}
+                            />
+                          )}
+                        </span>
                         <span className="block text-[11px] font-semibold truncate">
                           {item.label}
                         </span>
