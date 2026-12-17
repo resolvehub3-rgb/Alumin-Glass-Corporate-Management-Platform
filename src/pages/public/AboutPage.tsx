@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Compass, Layers, Ruler, ShieldCheck } from 'lucide-react';
 import { PublicLayout } from '../../components/public/PublicLayout';
 import { Reveal } from '../../components/ui/Reveal';
 import { useBusiness } from '../../contexts/BusinessContext';
 import { usePageSeo } from '../../lib/seo';
+import { buildPageSeoSchema } from '../../lib/seoSchemas';
 
 const WORKSHOP_IMG = '/src/assets/images/about_fabrication_workshop_1797388288040.jpg';
 
@@ -30,9 +31,33 @@ export function AboutPage() {
   const { settings } = useBusiness();
   const companyName = settings?.company_name?.trim() || 'Architectural Aluminium & Glass';
 
+  const aboutTitle = `About ${companyName} | Architectural Aluminium & Glass Specialists`;
+  const aboutDesc = `Discover ${companyName}'s fabrication workshop, architectural engineering standards, mission, and custom aluminium & glazing capabilities.`;
+
+  const jsonLd = useMemo(
+    () =>
+      buildPageSeoSchema({
+        origin: typeof window !== 'undefined' ? window.location.origin : '',
+        pathname: '/about',
+        pageTitle: aboutTitle,
+        pageDescription: aboutDesc,
+        settings,
+        breadcrumbs: [
+          { name: 'Home', path: '/' },
+          { name: 'About Us', path: '/about' },
+        ],
+      }),
+    [aboutTitle, aboutDesc, settings],
+  );
+
   usePageSeo({
-    title: `About Us | ${companyName}`,
-    description: `Learn about ${companyName}, our mission, vision, values, and architectural aluminium and glass capabilities.`,
+    title: aboutTitle,
+    description: aboutDesc,
+    siteName: companyName,
+    keywords:
+      'about aluminium fabrication company, glass installation specialists, architectural glazing workshop, custom aluminium engineering',
+    image: WORKSHOP_IMG,
+    jsonLd,
   });
 
   const sections = [

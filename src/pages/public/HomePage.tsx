@@ -18,6 +18,7 @@ import { Lightbox, type LightboxImage } from '../../components/ui/Lightbox';
 import { useBusiness } from '../../contexts/BusinessContext';
 import { supabase } from '../../lib/supabase';
 import { usePageSeo } from '../../lib/seo';
+import { buildPageSeoSchema } from '../../lib/seoSchemas';
 import type { FaqItem, PortfolioProject, ServiceItem, Testimonial } from '../../types/database';
 
 const HERO_SHOWCASE = [
@@ -111,26 +112,36 @@ export function HomePage() {
 
   const companyName = settings?.company_name?.trim() || 'Architectural Aluminium & Glass';
 
-  const jsonLd = useMemo(() => {
-    if (!settings?.company_name?.trim()) return null;
-    return {
-      '@context': 'https://schema.org',
-      '@type': 'LocalBusiness',
-      name: settings.company_name,
-      telephone: settings.primary_phone || undefined,
-      email: settings.email || undefined,
-      address: settings.physical_address
-        ? { '@type': 'PostalAddress', streetAddress: settings.physical_address }
-        : undefined,
-    };
-  }, [settings]);
+  const homeTitle =
+    settings?.seo_title_default?.trim() ||
+    `${companyName} | Aluminium & Glass Fabrication, Curtain Walls & Windows`;
+  const homeDesc =
+    settings?.seo_description_default?.trim() ||
+    `${companyName} fabricates custom aluminium windows, doors, curtain walling, frameless office partitions, and glass railings. Book a site visit today.`;
+
+  const jsonLd = useMemo(
+    () =>
+      buildPageSeoSchema({
+        origin: typeof window !== 'undefined' ? window.location.origin : '',
+        pathname: '/',
+        pageTitle: homeTitle,
+        pageDescription: homeDesc,
+        settings,
+        breadcrumbs: [{ name: 'Home', path: '/' }],
+        services,
+        faqs,
+      }),
+    [homeTitle, homeDesc, settings, services, faqs],
+  );
 
   usePageSeo({
-    title: settings?.seo_title_default?.trim() || `${companyName} | Aluminium & Glass Fabrication`,
-    description:
-      settings?.seo_description_default?.trim() ||
-      'Precision architectural aluminium windows, doors, curtain walling, office partitions, and glass installations.',
-    localBusinessJsonLd: jsonLd,
+    title: homeTitle,
+    description: homeDesc,
+    siteName: companyName,
+    keywords:
+      'aluminium fabrication, architectural glass, curtain walls, aluminium sliding windows, aluminium doors, frameless office partitions, tempered glass railings, structural glazing, request site visit',
+    image: '/src/assets/images/hero_curtain_wall_1797388285861.jpg',
+    jsonLd,
   });
 
   useEffect(() => {

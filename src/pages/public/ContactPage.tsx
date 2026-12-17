@@ -1,18 +1,43 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarClock, Clock, Mail, MapPin, MessageSquare, Phone } from 'lucide-react';
 import { PublicLayout } from '../../components/public/PublicLayout';
 import { EnquiryForm } from '../../components/public/EnquiryForm';
 import { useBusiness } from '../../contexts/BusinessContext';
 import { usePageSeo } from '../../lib/seo';
+import { buildPageSeoSchema } from '../../lib/seoSchemas';
 
 export function ContactPage() {
   const { settings } = useBusiness();
   const companyName = settings?.company_name?.trim() || 'Architectural Aluminium & Glass';
 
+  const contactTitle = `Contact Us | ${companyName} Aluminium & Glass Desk`;
+  const contactDesc =
+    'Contact our architectural aluminium and glass office, check showroom working hours, or submit your project enquiry directly.';
+
+  const jsonLd = useMemo(
+    () =>
+      buildPageSeoSchema({
+        origin: typeof window !== 'undefined' ? window.location.origin : '',
+        pathname: '/contact',
+        pageTitle: contactTitle,
+        pageDescription: contactDesc,
+        settings,
+        breadcrumbs: [
+          { name: 'Home', path: '/' },
+          { name: 'Contact Us', path: '/contact' },
+        ],
+      }),
+    [contactTitle, contactDesc, settings],
+  );
+
   usePageSeo({
-    title: `Contact Us | ${companyName}`,
-    description:
-      'Contact our office, view working hours, or submit an enquiry for aluminium and glass fabrication.',
+    title: contactTitle,
+    description: contactDesc,
+    siteName: companyName,
+    keywords:
+      'contact aluminium fabricator, glazing office hours, architectural glass consultation, request aluminium quote',
+    jsonLd,
   });
 
   const hasCoords = settings?.latitude != null && settings?.longitude != null;

@@ -1,9 +1,11 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarClock, ClipboardCheck, Compass, FileText, Mail, Phone } from 'lucide-react';
 import { PublicLayout } from '../../components/public/PublicLayout';
 import { EnquiryForm } from '../../components/public/EnquiryForm';
 import { useBusiness } from '../../contexts/BusinessContext';
 import { usePageSeo } from '../../lib/seo';
+import { buildPageSeoSchema } from '../../lib/seoSchemas';
 
 const ENQUIRY_IMAGE = '/src/assets/images/service_glass_partitions_1797388287504.jpg';
 
@@ -11,10 +13,34 @@ export function EnquiryPage() {
   const { settings } = useBusiness();
   const companyName = settings?.company_name?.trim() || 'Architectural Aluminium & Glass';
 
+  const enquiryTitle = `Make an Enquiry | ${companyName}`;
+  const enquiryDesc =
+    'Submit an enquiry for custom aluminium windows, sliding doors, curtain walls, glass partitions, or tempered railings and receive expert consultation.';
+
+  const jsonLd = useMemo(
+    () =>
+      buildPageSeoSchema({
+        origin: typeof window !== 'undefined' ? window.location.origin : '',
+        pathname: '/enquiry',
+        pageTitle: enquiryTitle,
+        pageDescription: enquiryDesc,
+        settings,
+        breadcrumbs: [
+          { name: 'Home', path: '/' },
+          { name: 'Make an Enquiry', path: '/enquiry' },
+        ],
+      }),
+    [enquiryTitle, enquiryDesc, settings],
+  );
+
   usePageSeo({
-    title: `Make an Enquiry | ${companyName}`,
-    description:
-      'Submit an architectural enquiry for custom aluminium fabrication, glazing, doors, windows, or railings.',
+    title: enquiryTitle,
+    description: enquiryDesc,
+    siteName: companyName,
+    keywords:
+      'aluminium fabrication enquiry, custom glass quote, glazing drawings consultation, windows and doors pricing enquiry',
+    image: ENQUIRY_IMAGE,
+    jsonLd,
   });
 
   return (

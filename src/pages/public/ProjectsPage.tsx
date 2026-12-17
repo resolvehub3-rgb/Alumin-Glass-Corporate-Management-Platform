@@ -8,6 +8,7 @@ import { Modal } from '../../components/ui/Modal';
 import { useBusiness } from '../../contexts/BusinessContext';
 import { supabase } from '../../lib/supabase';
 import { usePageSeo } from '../../lib/seo';
+import { buildPageSeoSchema } from '../../lib/seoSchemas';
 import type { PortfolioProject } from '../../types/database';
 
 const INSPECTION_STAGES = [
@@ -61,10 +62,35 @@ export function ProjectsPage() {
 
   const companyName = settings?.company_name?.trim() || 'Architectural Aluminium & Glass';
 
+  const projectsTitle = `Completed Aluminium & Glass Projects | ${companyName}`;
+  const projectsDesc =
+    'Browse completed commercial and residential curtain wall, aluminium window, door, partition, and tempered glass railing installations.';
+
+  const jsonLd = useMemo(
+    () =>
+      buildPageSeoSchema({
+        origin: typeof window !== 'undefined' ? window.location.origin : '',
+        pathname: '/projects',
+        pageTitle: projectsTitle,
+        pageDescription: projectsDesc,
+        settings,
+        breadcrumbs: [
+          { name: 'Home', path: '/' },
+          { name: 'Completed Projects', path: '/projects' },
+        ],
+        projects,
+      }),
+    [projectsTitle, projectsDesc, settings, projects],
+  );
+
   usePageSeo({
-    title: `Projects & Portfolio | ${companyName}`,
-    description:
-      'Browse completed architectural aluminium and glass installations across commercial and residential projects.',
+    title: projectsTitle,
+    description: projectsDesc,
+    siteName: companyName,
+    keywords:
+      'aluminium installation portfolio, curtain wall projects, glass partition projects, commercial glazing portfolio, completed glass railings',
+    image: projects[0]?.main_image_url || '/src/assets/images/hero_curtain_wall_1797388285861.jpg',
+    jsonLd,
   });
 
   useEffect(() => {

@@ -6,6 +6,7 @@ import { Reveal } from '../../components/ui/Reveal';
 import { useBusiness } from '../../contexts/BusinessContext';
 import { supabase } from '../../lib/supabase';
 import { usePageSeo } from '../../lib/seo';
+import { buildPageSeoSchema } from '../../lib/seoSchemas';
 import type { ServiceItem } from '../../types/database';
 
 const CAPABILITY_GALLERY = [
@@ -40,10 +41,35 @@ export function ServicesPage() {
 
   const companyName = settings?.company_name?.trim() || 'Architectural Aluminium & Glass';
 
+  const servicesTitle = `Aluminium & Glass Services | ${companyName}`;
+  const servicesDesc =
+    'Explore custom aluminium windows, sliding doors, unitized curtain walls, frameless office partitions, and tempered glass railings built to site measurements.';
+
+  const jsonLd = useMemo(
+    () =>
+      buildPageSeoSchema({
+        origin: typeof window !== 'undefined' ? window.location.origin : '',
+        pathname: '/services',
+        pageTitle: servicesTitle,
+        pageDescription: servicesDesc,
+        settings,
+        breadcrumbs: [
+          { name: 'Home', path: '/' },
+          { name: 'Services', path: '/services' },
+        ],
+        services,
+      }),
+    [servicesTitle, servicesDesc, settings, services],
+  );
+
   usePageSeo({
-    title: `Services | ${companyName}`,
-    description:
-      'Explore our architectural aluminium fabrication, windows, doors, curtain wall, and glass installation services.',
+    title: servicesTitle,
+    description: servicesDesc,
+    siteName: companyName,
+    keywords:
+      'aluminium windows, sliding aluminium doors, curtain wall systems, frameless glass office partitions, tempered glass railings, shopfront glazing',
+    image: '/src/assets/images/service_aluminium_windows_1797388287005.jpg',
+    jsonLd,
   });
 
   useEffect(() => {

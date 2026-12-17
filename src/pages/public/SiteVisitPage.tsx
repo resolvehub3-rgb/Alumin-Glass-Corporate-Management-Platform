@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
@@ -20,6 +20,7 @@ import { useBusiness } from '../../contexts/BusinessContext';
 import { useToast } from '../../contexts/ToastContext';
 import { invokeEdgeFunction, isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { usePageSeo } from '../../lib/seo';
+import { buildPageSeoSchema } from '../../lib/seoSchemas';
 import type { ServiceItem } from '../../types/database';
 
 const SITE_VISIT_IMAGE = '/src/assets/images/service_aluminium_windows_1797388287005.jpg';
@@ -62,10 +63,35 @@ export function SiteVisitPage() {
 
   const companyName = settings?.company_name?.trim() || 'Architectural Aluminium & Glass';
 
+  const siteVisitTitle = `Request a Free Site Visit | ${companyName}`;
+  const siteVisitDesc =
+    'Book an on-site aluminium & glass aperture measurement and technical inspection appointment with our engineering team today.';
+
+  const jsonLd = useMemo(
+    () =>
+      buildPageSeoSchema({
+        origin: typeof window !== 'undefined' ? window.location.origin : '',
+        pathname: '/request-site-visit',
+        pageTitle: siteVisitTitle,
+        pageDescription: siteVisitDesc,
+        settings,
+        breadcrumbs: [
+          { name: 'Home', path: '/' },
+          { name: 'Request a Site Visit', path: '/request-site-visit' },
+        ],
+        services,
+      }),
+    [siteVisitTitle, siteVisitDesc, settings, services],
+  );
+
   usePageSeo({
-    title: `Request a Site Visit | ${companyName}`,
-    description:
-      'Schedule an architectural site inspection and technical aperture measurement appointment.',
+    title: siteVisitTitle,
+    description: siteVisitDesc,
+    siteName: companyName,
+    keywords:
+      'request site visit aluminium glass, free aperture measurement, site inspection booking, aluminium window measurement, curtain wall survey',
+    image: SITE_VISIT_IMAGE,
+    jsonLd,
   });
 
   useEffect(() => {
